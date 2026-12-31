@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{TITLE}}</title>
+<style>
+@font-face { font-family: "Chakra Petch"; src: url("/assets/font.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+:root {
+  --dead-channel: #0B0E14; --chrome: #E6EDF3; --static: #8A93A6;
+  --ice-cyan: #4DE3FF; --sodium-amber: #FFB454; --neon-magenta: #FF3D8A;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  background: var(--dead-channel); color: var(--chrome);
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  font-size: 14px; line-height: 1.5; min-height: 100vh; padding: 0 16px 48px;
+  overflow-x: hidden;
+}
+a { color: var(--ice-cyan); overflow-wrap: anywhere; word-break: break-all; }
+.masthead {
+  position: relative; overflow: hidden; padding: 28px 4px 18px;
+  border-bottom: 1px solid #1d2432; margin-bottom: 28px;
+}
+.masthead h1 {
+  font-family: "Chakra Petch", ui-monospace, monospace; font-weight: 600;
+  font-size: clamp(22px, 4.5vw, 34px); letter-spacing: .14em; color: var(--chrome);
+  text-shadow: 0 0 18px rgba(77,227,255,.35);
+  animation: phosphor 7s ease-in-out infinite;
+}
+.masthead .sub { color: var(--static); font-size: 12px; letter-spacing: .3em; margin-top: 4px; }
+.masthead::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent 0 2px, rgba(0,0,0,.22) 2px 3px);
+  animation: scan 9s linear infinite;
+}
+@keyframes phosphor { 0%,100% { text-shadow: 0 0 14px rgba(77,227,255,.25); } 50% { text-shadow: 0 0 26px rgba(77,227,255,.5); } }
+@keyframes scan { from { transform: translateY(0); } to { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .masthead h1, .masthead::after, .cap-strobe { animation: none !important; }
+}
+main { max-width: 980px; margin: 0 auto; display: grid; gap: 18px; }
+main, .client, .client > *, .icewrap, .relay { min-width: 0; }
+.client {
+  border: 1px solid #1d2432; background: #0e1320; padding: 18px 20px;
+  display: grid; gap: 12px;
+}
+.row1 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.name { font-family: "Chakra Petch", ui-monospace, monospace; font-weight: 600; font-size: 17px; letter-spacing: .06em; }
+.pill {
+  font-family: "Chakra Petch", ui-monospace, monospace; font-weight: 600; font-size: 11px;
+  letter-spacing: .18em; padding: 3px 10px 2px; border: 1px solid;
+}
+.pill.ok       { color: var(--ice-cyan);     border-color: var(--ice-cyan); }
+.pill.expiring { color: var(--sodium-amber); border-color: var(--sodium-amber); }
+.pill.broken   { color: var(--dead-channel); border-color: var(--neon-magenta); background: var(--neon-magenta); }
+.pill.error    { color: var(--neon-magenta); border-color: var(--neon-magenta); }
+.pill.unknown  { color: var(--static);       border-color: var(--static); }
+.spacer { flex: 1; }
+button {
+  font: inherit; color: var(--chrome); background: transparent;
+  border: 1px solid var(--static); padding: 6px 14px; cursor: pointer;
+}
+button:hover { border-color: var(--ice-cyan); color: var(--ice-cyan); }
+button:focus-visible { outline: 2px solid var(--ice-cyan); outline-offset: 2px; }
+button:disabled { opacity: .55; cursor: wait; }
+button.primary { border-color: var(--neon-magenta); color: var(--neon-magenta); }
+button.primary:hover { background: var(--neon-magenta); color: var(--dead-channel); }
+button.amber { border-color: var(--sodium-amber); color: var(--sodium-amber); }
+button.amber:hover { background: var(--sodium-amber); color: var(--dead-channel); }
+.icewrap { display: grid; gap: 4px; }
+.icelabel { display: flex; justify-content: space-between; color: var(--static); font-size: 11px; letter-spacing: .22em; }
+.bar { display: flex; gap: 3px; height: 14px; }
+.seg { flex: 1; background: #1a2130; }
+.seg.f-ok       { background: var(--ice-cyan);     box-shadow: 0 0 6px rgba(77,227,255,.5); }
+.seg.f-expiring { background: var(--sodium-amber); box-shadow: 0 0 6px rgba(255,180,84,.5); }
+.seg.f-broken   { background: var(--neon-magenta); box-shadow: 0 0 6px rgba(255,61,138,.6); }
+.cap-strobe { animation: strobe 1.1s steps(2) infinite; }
+@keyframes strobe { 50% { opacity: .25; } }
+.meta { color: var(--static); font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.meta span { overflow-wrap: anywhere; }
+.msg { color: var(--neon-magenta); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+details { color: var(--static); font-size: 12px; }
+details summary { cursor: pointer; letter-spacing: .12em; }
+details summary:focus-visible { outline: 2px solid var(--ice-cyan); outline-offset: 2px; }
+.hist { margin-top: 6px; display: grid; gap: 2px; max-height: 220px; overflow-y: auto; }
+.hist div { overflow-wrap: anywhere; }
+.relay { display: none; gap: 8px; flex-direction: column; border-top: 1px dashed #1d2432; padding-top: 12px; }
+.relay.open { display: flex; }
+.relay input {
+  font: inherit; background: #0b101c; color: var(--chrome);
+  border: 1px solid var(--static); padding: 8px 10px; width: 100%;
+}
+.relay input:focus-visible { outline: 2px solid var(--ice-cyan); outline-offset: 1px; }
+.relay-msg { display: none; color: var(--neon-magenta); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-left: 2px solid var(--neon-magenta); padding-left: 10px; }
+.relay-msg.show { display: block; }
+.targets { display: grid; gap: 16px; }
+.target { display: grid; gap: 10px; min-width: 0; }
+.target.nested { border-left: 2px solid #1d2432; padding-left: 14px; }
+.target.nested.is-broken { border-left-color: var(--neon-magenta); }
+.acct { overflow-wrap: anywhere; word-break: break-all; }
+.badge {
+  font-family: "Chakra Petch", ui-monospace, monospace; font-size: 10px;
+  letter-spacing: .18em; color: var(--static); border: 1px solid var(--static);
+  padding: 2px 7px 1px;
+}
+.warn { color: var(--sodium-amber); font-size: 12px; border-left: 2px solid var(--sodium-amber); padding-left: 10px; overflow-wrap: anywhere; }
+.empty { color: var(--static); font-size: 13px; }
+.flash { max-width: 980px; margin: 0 auto 18px; border: 1px solid var(--ice-cyan); color: var(--ice-cyan); padding: 10px 14px; }
+footer { color: var(--static); font-size: 11px; letter-spacing: .2em; text-align: center; margin-top: 40px; }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <h1>{{TITLE}}</h1>
+  <div class="sub">ICE MONITOR · CLI TOKEN GUARDIAN</div>
+</header>
+<div id="flash"></div>
+<main id="clients">loading…</main>
+<footer>{{FOOTER}}</footer>
+<script>
+"use strict";
+const SEGS = 24;
+let DATA = null;
+
+function fmtAgo(iso) {
+  if (!iso) return "never";
+  const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000);
+  if (s < 90) return Math.round(s) + "s ago";
+  if (s < 5400) return Math.round(s / 60) + "m ago";
+  if (s < 172800) return (s / 3600).toFixed(1) + "h ago";
+  return Math.round(s / 86400) + "d ago";
+}
+function fmtCountdown(ms) {
+  if (ms <= 0) return "00:00:00";
+  const t = Math.floor(ms / 1000);
+  const p = n => String(n).padStart(2, "0");
+  return p(Math.floor(t / 3600)) + ":" + p(Math.floor(t / 60) % 60) + ":" + p(t % 60);
+}
+function integrity(c) {
+  const win = c.check_interval_mins * 60000 * 2;
+  if (c.status === "broken" || !c.token_configured) return { frac: 0, label: "BREACHED", broken: true };
+  if (c.token_expires_at) {
+    const rem = Date.parse(c.token_expires_at) - Date.now();
+    return { frac: Math.max(0, Math.min(1, rem / win)), label: fmtCountdown(rem), broken: false };
+  }
+  if (!c.last_ok) return { frac: 0, label: "never verified", broken: false };
+  const age = Date.now() - Date.parse(c.last_ok);
+  return { frac: Math.max(0, Math.min(1, 1 - age / win)), label: "verified " + fmtAgo(c.last_ok), broken: false };
+}
+function segsHtml(ice) {
+  const fillClass = ice.fillClass;
+  const filled = Math.round(ice.frac * SEGS);
+  let segs = "";
+  for (let i = 0; i < SEGS; i++) {
+    const on = ice.broken ? i === 0 : i < filled;
+    const strobe = ice.broken && i === 0 ? " cap-strobe" : "";
+    segs += `<div class="seg ${on ? fillClass : ""}${strobe}"></div>`;
+  }
+  return segs;
+}
+function integrityView(c) {
+  const ice = integrity(c);
+  ice.fillClass = c.status === "expiring" || c.status === "error" ? "f-expiring" : ice.broken ? "f-broken" : "f-ok";
+  return ice;
+}
+function allTargets() {
+  return DATA ? DATA.clients.flatMap(c => c.targets || []) : [];
+}
+function targetActionsHtml(t) {
+  const id = esc(t.key);
+  return `<span class="pill ${t.status}">${t.status.toUpperCase()}</span>
+         <button data-check="${id}">Check now</button>
+         ${t.reauth_kind !== "none" ? `<button class="primary" data-reauth="${id}" data-kind="${esc(t.reauth_kind)}">Re-authorize</button>` : ""}`;
+}
+function renderTarget(t, nested, supportsDefault, needsDefault) {
+  const id = esc(t.key);
+  const ice = integrityView(t);
+  const hist = (t.history || []).map(h =>
+    `<div>${new Date(h.at).toLocaleString()} · ${h.status.toUpperCase()}${h.detail ? " · " + esc(h.detail) : ""}</div>`).join("");
+  const setDefaultBtn = supportsDefault && t.account !== null && !t.is_default
+    ? `<button${needsDefault ? ' class="amber"' : ""} data-set-default="${id}">Set default</button>`
+    : "";
+  const header = nested
+    ? `<div class="row1">
+         <span class="acct">${esc(t.account)}</span>
+         ${t.is_default ? `<span class="badge">DEFAULT</span>` : ""}
+         <span class="pill ${t.status}">${t.status.toUpperCase()}</span>
+         <span class="spacer"></span>
+         ${setDefaultBtn}
+         <button data-check="${id}">Check now</button>
+         ${t.reauth_kind !== "none" ? `<button class="primary" data-reauth="${id}" data-kind="${esc(t.reauth_kind)}">Re-authorize</button>` : ""}
+       </div>`
+    : "";
+  return `
+    <div class="target${nested ? " nested" : ""}${t.status === "broken" ? " is-broken" : ""}">
+      ${header}
+      <div class="icewrap">
+        <div class="icelabel"><span>ICE INTEGRITY</span><span id="ice-label-${id}">${esc(ice.label)}</span></div>
+        <div class="bar" id="ice-bar-${id}">${segsHtml(ice)}</div>
+      </div>
+      <div class="meta">
+        <span id="meta-last-check-${id}">last check: ${fmtAgo(t.last_check)}</span>
+        <span id="meta-last-ok-${id}">last ok: ${fmtAgo(t.last_ok)}</span>
+        <span id="meta-last-refresh-${id}">last refresh: ${fmtAgo(t.last_refresh)}</span>
+        ${t.token_detail ? `<span>${esc(t.token_detail)}</span>` : ""}
+      </div>
+      ${t.message ? `<div class="msg">${esc(t.message)}\n${esc(t.reauth_hint)}</div>` : ""}
+      <div class="relay" id="relay-${id}">
+        <div>1. Open the login link, sign in, land on Amazon's blank page.</div>
+        <div id="relay-link-${id}"></div>
+        <div>2. Paste the full URL from the address bar:</div>
+        <input type="url" id="relay-input-${id}" placeholder="https://www.amazon.com/ap/maplanding?...">
+        <button data-relay-complete="${id}">Complete re-authorization</button>
+        <div class="relay-msg" id="relay-msg-${id}" role="alert"></div>
+      </div>
+      <details><summary>HISTORY (${(t.history || []).length})</summary><div class="hist">${hist}</div></details>
+    </div>`;
+}
+function render() {
+  if (!DATA) return;
+  const root = document.getElementById("clients");
+  root.replaceChildren(...DATA.clients.map(c => {
+    const el = document.createElement("section");
+    el.className = "client";
+    el.id = "client-" + esc(c.name);
+    const targets = c.targets || [];
+    const nested = !(targets.length === 1 && targets[0].account === null);
+    const needsDefault = Boolean(c.warning);
+    const body = targets.length
+      ? `<div class="targets">${targets.map(t => renderTarget(t, nested, Boolean(c.supports_default), needsDefault)).join("")}</div>`
+      : `<div class="empty">no accounts — add one</div>`;
+    el.innerHTML = `
+      <div class="row1">
+        <span class="name">${esc(c.name)}</span>
+        <span class="spacer"></span>
+        ${c.supports_add ? `<button data-add="${esc(c.name)}">+ Add account</button>` : ""}
+        ${!nested && targets.length ? targetActionsHtml(targets[0]) : ""}
+      </div>
+      ${c.warning ? `<div class="warn">${esc(c.warning)}</div>` : ""}
+      ${body}`;
+    return el;
+  }));
+}
+function tick() {
+  for (const t of allTargets()) {
+    const id = esc(t.key);
+    const ice = integrityView(t);
+    const bar = document.getElementById("ice-bar-" + id);
+    if (bar) bar.innerHTML = segsHtml(ice);
+    const label = document.getElementById("ice-label-" + id);
+    if (label) label.textContent = ice.label;
+    const lastCheck = document.getElementById("meta-last-check-" + id);
+    if (lastCheck) lastCheck.textContent = "last check: " + fmtAgo(t.last_check);
+    const lastOk = document.getElementById("meta-last-ok-" + id);
+    if (lastOk) lastOk.textContent = "last ok: " + fmtAgo(t.last_ok);
+    const lastRefresh = document.getElementById("meta-last-refresh-" + id);
+    if (lastRefresh) lastRefresh.textContent = "last refresh: " + fmtAgo(t.last_refresh);
+  }
+}
+function esc(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+function wouldDestroyState() {
+  const root = document.getElementById("clients");
+  if (!root) return false;
+  if (root.querySelector(".relay.open")) return true;
+  if (document.activeElement instanceof HTMLInputElement && root.contains(document.activeElement)) return true;
+  if (root.querySelector("details[open]")) return true;
+  return false;
+}
+function showFlash(kind, text) {
+  const style = kind === "err"
+    ? ` style="border-color:var(--neon-magenta);color:var(--neon-magenta)"`
+    : "";
+  document.getElementById("flash").innerHTML = `<div class="flash"${style}>${esc(text)}</div>`;
+}
+async function refresh(force = false) {
+  try {
+    DATA = await (await fetch("/api/status")).json();
+    if (!force && wouldDestroyState()) {
+      tick();
+    } else {
+      render();
+    }
+  } catch (e) { showFlash("ok", "status fetch failed — retrying"); }
+}
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  if (b.dataset.add) {
+    location.href = "/reauth/" + encodeURIComponent(b.dataset.add) + "/add";
+    return;
+  }
+  if (b.dataset.setDefault) {
+    const key = b.dataset.setDefault;
+    b.disabled = true; b.textContent = "setting…";
+    try {
+      const resp = await fetch("/api/default/" + encodeURIComponent(key), { method: "POST" });
+      const body = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        showFlash("err", "failed to set default: " + (body.error || resp.statusText || "unknown"));
+      } else {
+        showFlash("ok", `default for ${body.client || ""} set to ${body.account || key}`);
+      }
+    } catch (e) {
+      showFlash("err", "failed to set default: request failed");
+    }
+    b.disabled = false; b.textContent = "Set default";
+    await refresh(true);
+    return;
+  }
+  if (b.dataset.check) {
+    b.disabled = true; b.textContent = "checking…";
+    await fetch("/api/check/" + encodeURIComponent(b.dataset.check), { method: "POST" });
+    await refresh();
+  } else if (b.dataset.reauth && b.dataset.kind === "oauth") {
+    location.href = "/reauth/" + encodeURIComponent(b.dataset.reauth);
+  } else if (b.dataset.reauth && b.dataset.kind === "relay") {
+    const name = b.dataset.reauth;
+    b.disabled = true; b.textContent = "starting…";
+    const r = await (await fetch("/api/reauth/" + encodeURIComponent(name) + "/start", { method: "POST" })).json();
+    b.disabled = false; b.textContent = "Re-authorize";
+    relayMsg(name, "");
+    if (r.login_url) {
+      document.getElementById("relay-link-" + name).innerHTML = `<a href="${esc(r.login_url)}" target="_blank" rel="noopener">${esc(r.login_url)}</a>`;
+      document.getElementById("relay-" + name).classList.add("open");
+    } else {
+      relayMsg(name, "could not start login: " + (r.error || "unknown"));
+    }
+  } else if (b.dataset.relayComplete) {
+    const name = b.dataset.relayComplete;
+    const url = document.getElementById("relay-input-" + name).value.trim();
+    if (!url) return;
+    b.disabled = true; b.textContent = "exchanging…";
+    const r = await (await fetch("/api/reauth/" + encodeURIComponent(name) + "/complete", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pasted_url: url }),
+    })).json();
+    b.disabled = false; b.textContent = "Complete re-authorization";
+    if (r.ok) { relayMsg(name, ""); document.getElementById("relay-" + name).classList.remove("open"); await refresh(); }
+    else relayMsg(name, "re-auth failed: " + (r.error || "unknown"));
+  }
+});
+function relayMsg(name, text) {
+  const el = document.getElementById("relay-msg-" + name);
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle("show", !!text);
+  if (text) document.getElementById("relay-" + name).classList.add("open");
+}
+const params = new URLSearchParams(location.search);
+if (params.get("flash") === "ok") {
+  const d = params.get("detail");
+  showFlash("ok", d || "re-authorization complete — token written");
+  history.replaceState(null, "", "/");
+} else if (params.get("flash") === "err") {
+  showFlash("err", "re-authorization failed: " + (params.get("detail") || "unknown"));
+  history.replaceState(null, "", "/");
+}
+refresh();
+setInterval(() => refresh(), 30000);
+setInterval(() => { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) tick(); }, 1000);
+</script>
+</body>
+</html>

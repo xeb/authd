@@ -1,0 +1,120 @@
+# Copy to config.toml (gitignored) and customize for your host.
+
+[server]
+port = 7431
+public_url = "https://auth.example.com"
+# Optional masthead title (defaults to AUTH//<HOST> derived from public_url):
+# title = "AUTH//EXAMPLE.COM"
+# Optional persisted status file path (defaults to "state/status.json"):
+# state_path = "~/.local/state/authd/status.json"
+
+# Cloudflare Access JWT validation (defense-in-depth behind Cloudflare Access).
+# Omit or pass `--no-auth` when running strictly on localhost or a private tailnet.
+access_team_domain = "your-team.cloudflareaccess.com"
+access_aud = ""
+allowed_emails = ["you@example.com"]
+
+[notify]
+# Optional shell hook fired on OK->BROKEN, BROKEN->RECOVERED, and 3x consecutive ERROR.
+# Receives CLIENT, ACCOUNT, STATUS, and HINT in the environment.
+# Leave empty to disable outbound notifications.
+cmd = "scripts/notify.sh"
+
+# ---------------------------------------------------------------------------
+# Multi-account Google OAuth2 CLIs (auto-discovered from per-account JSON dir)
+# ---------------------------------------------------------------------------
+
+[[client]]
+name = "gmail-cli"
+kind = "gmail"
+check_cmd = "gmail-cli status"
+check_interval_mins = 60
+reauth_hint = "one click: https://auth.example.com (Re-authorize) — fallback: gmail-cli login"
+# Optional overrides (defaults shown):
+# tokens_dir = "~/.gmail-cli/tokens"
+# credentials_path = "~/.gmail-cli/credentials.json"
+# cli_config_path = "~/.gmail-cli/config.toml"
+
+[[client]]
+name = "gdoc"
+kind = "gdoc"
+check_cmd = "gdoc status"
+check_interval_mins = 60
+reauth_hint = "one click: https://auth.example.com (Re-authorize) — fallback: gdoc login"
+# tokens_dir = "~/.gdoc/tokens"
+# credentials_path = "~/.gdoc/credentials.json"  # falls back to ~/.gmail-cli/credentials.json
+# cli_config_path = "~/.gdoc/config.toml"
+
+[[client]]
+name = "gworkspace"
+kind = "gworkspace"
+check_cmd = "gworkspace status"
+check_interval_mins = 60
+reauth_hint = "one click: https://auth.example.com (Re-authorize) — fallback: gworkspace login"
+# tokens_dir = "~/.gworkspace/tokens"
+# credentials_path = "~/.gworkspace/credentials.json"  # falls back to ~/.gmail-cli/credentials.json
+# cli_config_path = "~/.gworkspace/config.toml"
+
+# ---------------------------------------------------------------------------
+# Alexa CLI (https://github.com/xeb/alexa-cli) — two independent tokens
+# ---------------------------------------------------------------------------
+
+# Remote-API token (~/.alexa/alexa_remote.json) for announcements / devices / history.
+[[client]]
+name = "alexa-announce"
+kind = "alexa"
+check_cmd = "alexa devices"
+check_interval_mins = 360
+reauth_hint = "https://auth.example.com — Re-authorize (paste-relay) — fallback: alexa announce-login"
+# state_dir = "~/.alexa"
+
+# AVS command token (~/.alexa/tokens.json) for sending spoken commands.
+# Identified by `token-check` in check_cmd so dashboard Re-authorize uses `alexa login-relay`.
+[[client]]
+name = "alexa-command"
+kind = "alexa"
+check_cmd = "alexa token-check"
+check_interval_mins = 360
+reauth_hint = "https://auth.example.com — Re-authorize (paste-relay) — fallback: alexa login-relay"
+# state_dir = "~/.alexa"
+
+# ---------------------------------------------------------------------------
+# Native OAuth refresh-grant probes (no CLI subprocess required)
+# ---------------------------------------------------------------------------
+
+[[client]]
+name = "nest-sdm"
+kind = "nest"
+check_cmd = ""
+check_interval_mins = 360
+reauth_hint = "one click: https://auth.example.com (Re-authorize)"
+# env_path = "~/.config/nest-sdm/.env"
+
+[[client]]
+name = "spotify"
+kind = "spotify"
+check_cmd = ""
+check_interval_mins = 360
+reauth_hint = "one click: https://auth.example.com (Re-authorize)"
+# env_path = "~/.config/spotify/.env"
+
+# Google Ads OAuth using TPM2-sealed systemd-creds files.
+[[client]]
+name = "google-ads"
+kind = "google-ads"
+check_cmd = ""
+check_interval_mins = 360
+reauth_hint = "one click: https://auth.example.com (Re-authorize)"
+# creds_dir = "~/.config/authd/credentials"
+# login_hint = "you@example.com"
+
+# ---------------------------------------------------------------------------
+# Generic command-only adapter — works with any CLI
+# ---------------------------------------------------------------------------
+
+[[client]]
+name = "github-cli"
+kind = "generic"
+check_cmd = "gh auth status"
+check_interval_mins = 360
+reauth_hint = "run: gh auth login"

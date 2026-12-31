@@ -1,0 +1,7 @@
+{
+  "refresh_token": "Atnr|FIXTURE",
+  "tld": "com",
+  "customer_id": null,
+  "cookies": "at-main=FIXTURE; sess-at-main=FIXTURE",
+  "csrf": "12345"
+}

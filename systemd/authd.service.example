@@ -1,0 +1,19 @@
+# Install to ~/.config/systemd/user/authd.service, adjust paths, then run:
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now authd.service
+
+[Unit]
+Description=authd — CLI token guardian daemon
+After=network-online.target
+
+[Service]
+Environment=PATH=%h/.local/bin:%h/.cargo/bin:/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=%h/.config/authd
+ExecStart=%h/.cargo/bin/authd serve --config %h/.config/authd/config.toml
+# Pass --no-auth if serving only on localhost or a private network without Cloudflare Access:
+# ExecStart=%h/.cargo/bin/authd serve --no-auth --config %h/.config/authd/config.toml
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
